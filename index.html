@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UIDNOVA - FF Topup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      font-family: Arial, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+    }
+
+    .net-guard-overlay {
+      position: fixed;
+      inset: 0;
+      background: #090d16;
+      color: #f8fafc;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .net-guard-overlay.active { display: flex; }
+    .net-guard-box {
+      width: 100%;
+      max-width: 380px;
+      background: #111827;
+      border: 1px solid #283548;
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .net-guard-icon { font-size: 40px; margin-bottom: 10px; }
+    .net-guard-title { font-size: 18px; font-weight: bold; color: #f87171; margin-bottom: 8px; }
+    .net-guard-desc { font-size: 13px; line-height: 1.5; color: #cbd5e1; margin-bottom: 16px; }
+    .net-retry-btn {
+      width: 100%;
+      background: #e11d48;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .net-guard-status { margin-top: 10px; font-size: 12px; color: #94a3b8; min-height: 16px; }
+    .top-header {
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      border-bottom: 1px solid #1f2937;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .top-brand { font-size: 17px; font-weight: bold; cursor: pointer; color: #f8fafc; }
+    .top-right-group { display: flex; align-items: center; gap: 8px; }
+    .top-bal-pill {
+      background: #1e293b;
+      color: #4ade80;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .top-user-chip {
+      background: #1e1b4b;
+      color: #e0e7ff;
+      border: 1px solid #4338ca;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
+    .tab-screen { display: none; }
+    .tab-screen.active { display: block; }
+
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .brand-title { font-size: 20px; font-weight: bold; color: #a78bfa; }
+    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .action-btns-row { display: flex; align-items: center; gap: 6px; }
+    .tg-btn {
+      background: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .wa-btn {
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .bot-info-box {
+      background: #0c2d48;
+      border: 1px solid #0284c7;
+      color: #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .bot-info-box a {
+      color: #38bdf8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .sec-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin: 12px 0 8px 0; color: #f1f5f9; }
+    .sec-tag { font-size: 12px; color: #94a3b8; font-weight: normal; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .pkg-btn {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid #283548;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .pkg-btn.active { border-color: #f43f5e; background: #2a101b; }
+    .pkg-price { color: #fb7185; font-weight: bold; font-size: 13px; margin-top: 4px; display: block; }
+
+    .sel-banner {
+      background: #241019;
+      border-left: 4px solid #f43f5e;
+      color: #ffe4e6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    label { display: block; font-size: 13px; font-weight: bold; margin: 8px 0 5px 0; color: #e2e8f0; }
+    .inp, .sel {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      background: #090d16;
+      color: #f8fafc;
+    }
+    .inp::placeholder { color: #64748b; }
+    .uid-check-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .uid-check-row .inp { margin-bottom: 0; flex: 1; }
+    .btn-uid-check {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .uid-status-msg { font-size: 12px; font-weight: bold; margin-bottom: 8px; min-height: 16px; }
+    .uid-ok { color: #4ade80; }
+    .uid-err { color: #f87171; }
+    .pay-mode-box {
+      background: #0f172a;
+      border: 1px solid #283548;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .send-money-note {
+      background: #26121a;
+      border: 1px solid #881337;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #fecdd3;
+    }
+
+    .btn-red {
+      width: 100%;
+      background: #e11d48;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-green {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-blue {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-red-soft {
+      background: #2a1215;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .acc-top-card {
+      background: #171c36;
+      border: 1px solid #312e81;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .acc-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #090d16;
+      border: 1px solid #475569;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .gmail-badge-box {
+      background: #0f172a;
+      border: 1.5px solid #283548;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .gmail-badge-box.visible { display: flex; }
+    .gmail-logo-svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .wallet-box {
+      background: #0f172a;
+      border: 1.5px solid #283548;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .wallet-amt { font-size: 24px; font-weight: bold; color: #4ade80; margin-top: 4px; }
+
+    .item-card {
+      border: 1px solid #263244;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 9px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .amt-plus { color: #4ade80; font-weight: bold; font-size: 13px; white-space: nowrap; }
+    .amt-minus { color: #f87171; font-weight: bold; font-size: 13px; white-space: nowrap; }
+    .badge-pending { background: #3b2808; color: #fbbf24; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+    .badge-done { background: #0d2e1b; color: #4ade80; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+    .time-txt { color: #60a5fa; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 3px; }
+    .alert-box {
+      background: #2b2309;
+      border: 1px solid #854d0e;
+      color: #fde047;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #111827;
+      border-top: 1px solid #1f2937;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+    }
+    .bottom-nav-grid {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active { color: #60a5fa; }
+    .nav-center-wrap { display: flex; justify-content: center; }
+    .nav-plus-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #ffffff;
+      border: 3px solid #111827;
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -18px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.45);
+      cursor: pointer;
+    }
+    .nav-plus-lbl { font-size: 10px; font-weight: bold; color: #cbd5e1; text-align: center; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div id="netGuardOverlay" class="net-guard-overlay">
+  <div class="net-guard-box">
+    <div class="net-guard-icon">📡</div>
+    <div class="net-guard-title">ইন্টারনেট চেক করুন</div>
+    <div class="net-guard-desc">
+      অ্যাপটি ব্যবহার করার জন্য সক্রিয় ইন্টারনেট সংযোগ প্রয়োজন। দয়া করে মোবাইল ডাটা বা Wi-Fi চালু করুন।
+    </div>
+    <button type="button" class="net-retry-btn" onclick="checkInternetNow(true)">ইন্টারনেট চেক করুন</button>
+    <div id="netGuardStatus" class="net-guard-status"></div>
+  </div>
+</div>
+
+<div class="top-header">
+  <div class="top-brand" onclick="switchMainTab('homeTab')">UIDNOVA - FF Topup</div>
+  <div class="top-right-group">
+    <button type="button" class="top-bal-pill" onclick="switchMainTab('addMoneyTab')">৳<span id="hdrBal">0</span></button>
+    <button type="button" class="top-user-chip" onclick="switchMainTab('accountTab')">
+      <span id="hdrAvatar">C</span>
+      <span id="hdrShortName">cchomok836</span>
+    </button>
+  </div>
+</div>
+<div class="wrap">
+ <!-- HOME TAB -->
+  <div id="homeTab" class="tab-screen active">
+    <div class="card">
+      <div class="brand-row">
+        <div>
+          <div class="brand-title">UIDNOVA</div>
+          <div class="brand-sub">uidnovaff.gamer.gd</div>
+        </div>
+        <div class="action-btns-row">
+          <a href="https://t.me/uidnovaff_bot" target="_blank" class="tg-btn">Telegram Bot</a>
+          <a href="https://wa.me/8801402664280" target="_blank" class="wa-btn">Whatsapp</a>
+        </div>
+      </div>
+
+      <div class="bot-info-box">
+        অর্ডার বা অ্যাড মানি আপডেট ও TrxID যাচাইয়ের জন্য আমাদের টেলিগ্রাম বট ব্যবহার করুন:
+        <a href="https://t.me/uidnovaff_bot" target="_blank">@uidnovaff_bot</a>
+      </div>
+
+      <div class="sec-head"><span>💎 ডায়মন্ড প্যাকেজ লিস্ট</span><span class="sec-tag">সিলেক্ট করুন</span></div>
+      <div class="pkg-grid" id="diamondGrid"></div>
+
+      <div class="sec-head"><span>⭐ Special Deals (মেম্বারশিপ)</span><span class="sec-tag">সিলেক্ট করুন</span></div>
+      <div class="pkg-grid" id="memberGrid"></div>
+
+      <div class="sec-head"><span>📝 অর্ডার তথ্য ও কনফার্মেশন</span></div>
+      <div class="sel-banner" id="selectedPkgBanner">সিলেক্টেড প্যাকেজ: 💎 25 ডায়মন্ড — ৳25</div>
+
+      <label>ইউআইডি (Free Fire UID)</label>
+      <div class="uid-check-row">
+        <input type="number" id="ffUidInp" class="inp" placeholder="আপনার Free Fire UID লিখুন (যেমন: 8783384659)" oninput="verifyUidInput()">
+        <button type="button" class="btn-uid-check" onclick="verifyUidInput(true)">UID চেক</button>
+      </div>
+      <div id="uidStatusMsg" class="uid-status-msg"></div>
+
+      <div class="pay-mode-box">
+        <label style="margin-top:0;">পেমেন্ট মাধ্যম বেছে নিন</label>
+        <select id="orderPayMode" class="sel" onchange="toggleOrderTrxField()">
+          <option value="wallet">ওয়ালেট ব্যালেন্স থেকে পেমেন্ট</option>
+          <option value="send_money">bKash / Nagad Send Money + TrxID</option>
+        </select>
+
+        <div id="sendMoneyTrxBox" style="display:none;">
+          <div class="send-money-note">
+            bKash / Nagad Send Money নম্বর: <b>01402664280</b> (টাকা পাঠিয়ে সঠিক TrxID দিন)
+          </div>
+          <label>Transaction ID (TrxID)</label>
+          <input type="text" id="orderTrxInp" class="inp" placeholder="যেমন: 9A8B7C6D5E">
+        </div>
+      </div>
+
+      <button type="button" class="btn-red" onclick="submitLiveOrder()">অর্ডার কনফার্ম করুন</button>
+      <div class="alert-box" id="homeAlertBox"></div>
+    </div>
+  </div>
+  <!-- MY ORDERS TAB -->
+  <div id="ordersTab" class="tab-screen">
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:10px;">📦 সমস্ত অর্ডার (<span id="ordersCountLbl">0</span>)</div>
+      <div id="allOrdersContainer"></div>
+    </div>
+  </div>
+
+  <!-- ADD MONEY TAB -->
+  <div id="addMoneyTab" class="tab-screen">
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:10px;">➕ অ্যাড মানি (Add Money)</div>
+      <div style="background:#0f172a;border:1px solid #283548;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;">
+        বর্তমান ব্যালেন্স: <b style="color:#4ade80;">৳<span id="addMoneyBalLbl">0</span></b>
+      </div>
+
+      <div class="bot-info-box">
+        অ্যাড মানি রিকোয়েস্ট পাঠানোর পর দ্রুত আপডেট বা TrxID চেক করতে টেলিগ্রাম বটে যান:
+        <a href="https://t.me/uidnovaff_bot" target="_blank">@uidnovaff_bot</a>
+      </div>
+
+      <label>পেমেন্ট মাধ্যম</label>
+      <select id="payMethodSel" class="sel">
+        <option value="bKash">bKash (Send Money)</option>
+        <option value="Nagad">Nagad (Send Money)</option>
+      </select>
+
+      <div style="background:#26121a;border:1px solid #881337;color:#fecdd3;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;">
+        Send Money নম্বর: <b>01402664280</b>
+      </div>
+
+      <label>টাকার পরিমাণ (BDT)</label>
+      <input type="number" id="depositAmtInp" class="inp" placeholder="যেমন: 100">
+
+      <label>Transaction ID (TrxID)</label>
+      <input type="text" id="depositTrxInp" class="inp" placeholder="Send Money এর TrxID লিখুন">
+
+      <button type="button" class="btn-green" onclick="requestAddMoney()">অ্যাড মানি রিকোয়েস্ট পাঠান</button>
+      <div class="alert-box" id="depositAlertBox"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="historyTab" class="tab-screen">
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:10px;">📜 প্রোফাইল স্ট্যাটাস ও হিস্ট্রি</div>
+      <div id="historyContainer"></div>
+    </div>
+  </div>
+  <!-- MY ACCOUNT TAB -->
+  <div id="accountTab" class="tab-screen">
+    <div class="card">
+      <div class="acc-top-card">
+        <div class="acc-avatar" id="accBigAvatar">C</div>
+        <div>
+          <div style="font-size:16px;font-weight:bold;" id="accDisplayName">cchomok836</div>
+          <div style="font-size:12px;color:#4ade80;font-weight:bold;margin-top:2px;" id="accStatusBadge">প্রোফাইল স্ট্যাটাস: লগইন সক্রিয় (Verified)</div>
+        </div>
+      </div>
+
+      <div class="gmail-badge-box" id="gmailLogoBadge">
+        <svg class="gmail-logo-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#4caf50" d="M45,16.2l-5,2.75l-5,4.75L35,40h7c1.657,0,3-1.343,3-3V16.2z"/>
+          <path fill="#1e88e5" d="M3,16.2l3.614,1.71L13,23.7V40H6c-1.657,0-3-1.343-3-3V16.2z"/>
+          <polygon fill="#e53935" points="35,11.2 24,19.45 13,11.2 12,17 13,23.7 24,31.95 35,23.7 36,17"/>
+          <path fill="#c62828" d="M3,12.298V16.2l10,7.5V11.2L9.876,8.859C9.132,8.301,8.228,8,7.298,8h0C4.924,8,3,9.924,3,12.298z"/>
+          <path fill="#fbc02d" d="M45,12.298V16.2l-10,7.5V11.2l3.124-2.341C38.868,8.301,39.772,8,40.702,8h0C43.076,8,45,9.924,45,12.298z"/>
+        </svg>
+        <div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:bold;">Gmail Verified Account</div>
+          <div style="font-size:13px;color:#f8fafc;font-weight:bold;word-break:break-all;" id="gmailBadgeEmail">cchomok836@gmail.com</div>
+        </div>
+      </div>
+
+      <div class="wallet-box">
+        <div style="font-size:12px;color:#94a3b8;font-weight:bold;">বর্তমান ব্যালেন্স</div>
+        <div class="wallet-amt">৳<span id="accBalLbl">0</span></div>
+      </div>
+
+      <div style="background:#0f172a;border:1px solid #263244;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;">
+        <b>জিমেইল:</b> <span id="accEmailVal">cchomok836@gmail.com</span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #263244;border-radius:10px;padding:10px;margin-bottom:12px;font-size:13px;">
+        <b>সেভ করা Free Fire UID:</b> <span id="accUidVal">8783384659</span>
+      </div>
+
+      <div id="accountLoginFormBox" style="display:none;">
+        <div style="font-size:15px;font-weight:bold;margin-bottom:8px;">অ্যাকাউন্ট লগইন / পরিবর্তন</div>
+        <label>জিমেইল</label>
+        <input type="email" id="accGmailInp" class="inp" placeholder="যেমন: cchomok836@gmail.com">
+
+        <label>Free Fire UID</label>
+        <input type="number" id="accUidInp" class="inp" placeholder="আপনার Free Fire UID">
+
+        <button type="button" class="btn-blue" style="width:100%;margin-top:4px;" onclick="saveAccountProfile()">লগইন সেভ করুন</button>
+      </div>
+
+      <div id="loggedOutNotice" style="display:none;background:#2a1215;border:1px solid #7f1d1d;color:#fca5a5;padding:10px;border-radius:10px;font-size:12px;font-weight:bold;margin-bottom:10px;">
+        আপনি বর্তমানে লগআউট অবস্থায় আছেন। উপরে জিমেইল ও Free Fire UID দিয়ে লগইন করুন।
+      </div>
+
+      <div style="margin-top:10px;">
+        <button type="button" class="btn-red-soft" id="accLogoutBtn" onclick="logoutAccountProfile()">লগআউট</button>
+      </div>
+
+      <div style="font-size:15px;font-weight:bold;margin:16px 0 8px 0;">অর্ডারের হিস্ট্রি</div>
+      <div id="accOrdersContainer"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="bottom-nav-grid">
+    <button type="button" class="nav-btn active" id="bnavHome" onclick="switchMainTab('homeTab')">
+      <span>🏠</span>
+      <span>Home</span>
+      </button>
+    <button type="button" class="nav-btn" id="bnavOrders" onclick="switchMainTab('ordersTab')">
+      <span>📦</span>
+      <span>My Orders</span>
+    </button>
+    <div class="nav-center-wrap" onclick="switchMainTab('addMoneyTab')">
+      <div>
+        <div class="nav-plus-btn">+</div>
+        <div class="nav-plus-lbl">Add Money</div>
+      </div>
+    </div>
+    <button type="button" class="nav-btn" id="bnavHistory" onclick="switchMainTab('historyTab')">
+      <span>🕒</span>
+      <span>হিস্ট্রি</span>
+    </button>
+    <button type="button" class="nav-btn" id="bnavAccount" onclick="switchMainTab('accountTab')">
+      <span>👤</span>
+      <span>My Account</span>
+    </button>
+  </div>
+</div>
+<script>
+var FIREBASE_DB_URL = "https://uidnova-6d00c-default-rtd.firebaseio.com";
+var PAYMENT_NUMBER = "01402664280";
+var TELEGRAM_BOT_USERNAME = "uidnovaff_bot";
+
+var diamondList = [
+  { name: "💎 25 ডায়মন্ড", price: 25 },
+  { name: "💎 100 ডায়মন্ড", price: 85 },
+  { name: "💎 310 ডায়মন্ড", price: 235 },
+  { name: "💎 520 ডায়মন্ড", price: 385 },
+  { name: "💎 1,060 ডায়মন্ড", price: 760 },
+  { name: "💎 2,180 ডায়মন্ড", price: 1520 },
+  { name: "💎 5,600 ডায়মন্ড", price: 3850 },
+  { name: "💎 11,500 ডায়মন্ড", price: 7800 }
+];
+var memberList = [
+  { name: "Weekly Membership", price: 155 },
+  { name: "Monthly Membership", price: 770 },
+  { name: "Weekly Lite", price: 48 }
+];
+
+var pickedPkg = diamondList[0];
+var isOnlineVerified = (typeof navigator === "undefined" || navigator.onLine !== false);
+var state = {
+  email: "cchomok836@gmail.com",
+  uid: "8783384659",
+  loggedIn: true,
+  balance: 0,
+  orders: [],
+  deposits: [],
+  history: []
+};
+
+function setNetGuard(blocked, statusText) {
+  var overlay = document.getElementById("netGuardOverlay");
+  var st = document.getElementById("netGuardStatus");
+  if (st) st.textContent = statusText || "";
+  if (!overlay) return;
+  if (blocked) {
+    isOnlineVerified = false;
+    overlay.classList.add("active");
+  } else {
+    isOnlineVerified = true;
+    overlay.classList.remove("active");
+  }
+}
+
+function checkInternetNow(manualClick) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setNetGuard(true, "ইন্টারনেট চেক করুন");
+    return Promise.resolve(false);
+  }
+
+  if (manualClick) {
+    setNetGuard(true, "সংযোগ চেক করা হচ্ছে...");
+  }
+
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = null;
+  if (controller) {
+    timer = setTimeout(function() { controller.abort(); }, 3500);
+  }
+
+  var pingUrl = FIREBASE_DB_URL.replace(/\/+$/, "") + "/.json?shallow=true&t=" + Date.now();
+  return fetch(pingUrl, { cache: "no-store", signal: controller ? controller.signal : undefined })
+    .then(function(res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("Bad status");
+      setNetGuard(false, "");
+      return true;
+    })
+    .catch(function() {
+      if (timer) clearTimeout(timer);
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setNetGuard(true, "ইন্টারনেট চেক করুন");
+        return false;
+      }
+      if (manualClick) {
+        setNetGuard(true, "ইন্টারনেট চেক করুন");
+        return false;
+      }
+      isOnlineVerified = true;
+      return true;
+    });
+}
+
+function ensureOnlineBeforeAction() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setNetGuard(true, "ইন্টারনেট চেক করুন");
+    return false;
+  }
+  return true;
+}
+
+function esc(txt) {
+  return String(txt || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function nowStamp() {
+  var d = new Date();
+  return d.toLocaleDateString("bn-BD", { day: "2-digit", month: "short", year: "numeric" }) +
+    " • " + d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+function safeUserKey(em) {
+  return String(em || "").trim().toLowerCase().replace(/[.#$[\]]/g, "_") || "guest";
+}
+
+function userNodeUrl() {
+  return FIREBASE_DB_URL.replace(/\/+$/, "") + "/uidnova_accounts/" + safeUserKey(state.email) + ".json";
+}
+
+function globalOrdersUrl() {
+  return FIREBASE_DB_URL.replace(/\/+$/, "") + "/uidnova_orders.json";
+}
+
+function globalDepositsUrl() {
+  return FIREBASE_DB_URL.replace(/\/+$/, "") + "/uidnova_deposits.json";
+}
+
+function saveLocalState() {
+  try {
+    window.localStorage.setItem("uidnova_live_app_state", JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadLocalState() {
+  try {
+    var raw = window.localStorage.getItem("uidnova_live_app_state");
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state.email = parsed.email || "";
+        state.uid = parsed.uid || "";
+        state.loggedIn = Boolean(parsed.loggedIn);
+        state.balance = Number(parsed.balance || 0);
+        state.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+        state.deposits = Array.isArray(parsed.deposits) ? parsed.deposits : [];
+        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+      }
+    }
+  } catch (e) {}
+}
+
+function pushGlobalRecord(url, payload) {
+  if (!ensureOnlineBeforeAction() || !FIREBASE_DB_URL) return Promise.resolve();
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+    .then(function(res) {
+      if (!res.ok) throw new Error("Push failed");
+      setNetGuard(false, "");
+    })
+    .catch(function() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setNetGuard(true, "ইন্টারনেট চেক করুন");
+      }
+    });
+}
+
+function syncToCloud() {
+  saveLocalState();
+  if (!state.email || !FIREBASE_DB_URL) return Promise.resolve();
+  if (!ensureOnlineBeforeAction()) return Promise.resolve();
+
+  var payload = {
+    email: state.email,
+    uid: state.uid,
+    loggedIn: state.loggedIn,
+    balance: Number(state.balance || 0),
+    orders: state.orders,
+    deposits: state.deposits,
+    history: state.history,
+    updatedAt: Date.now()
+  };
+  return fetch(userNodeUrl(), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+    .then(function(res) {
+      if (!res.ok) throw new Error("Sync failed");
+      setNetGuard(false, "");
+    })
+    .catch(function() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setNetGuard(true, "ইন্টারনেট চেক করুন");
+      }
+    });
+}
+
+function syncFromCloud() {
+  if (!FIREBASE_DB_URL) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setNetGuard(true, "ইন্টারনেট চেক করুন");
+    return;
+  }
+  if (!state.email) {
+    renderAll();
+    return;
+  }
+  fetch(userNodeUrl() + "?t=" + Date.now(), { cache: "no-store" })
+    .then(function(res) {
+      if (!res.ok) throw new Error("Fetch failed");
+      return res.json();
+    })
+    .then(function(data) {
+      setNetGuard(false, "");
+      if (data && typeof data === "object") {
+        state.uid = data.uid || state.uid;
+        if (typeof data.balance !== "undefined") state.balance = Number(data.balance || 0);
+        if (Array.isArray(data.orders)) state.orders = data.orders;
+        if (Array.isArray(data.deposits)) state.deposits = data.deposits;
+        if (Array.isArray(data.history)) state.history = data.history;
+        saveLocalState();
+      }
+      renderAll();
+    })
+    .catch(function() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setNetGuard(true, "ইন্টারনেট চেক করুন");
+      }
+      renderAll();
+    });
+}
+function isTrxAlreadyUsed(trxCode) {
+  var norm = String(trxCode || "").trim().toUpperCase();
+  if (!norm) return false;
+  for (var i = 0; i < state.deposits.length; i++) {
+    if (String(state.deposits[i].trx || "").trim().toUpperCase() === norm) return true;
+  }
+  for (var j = 0; j < state.orders.length; j++) {
+    if (String(state.orders[j].trx || "").trim().toUpperCase() === norm) return true;
+  }
+  return false;
+}
+
+function verifyUidInput(showPopup) {
+  var inp = document.getElementById("ffUidInp");
+  var msg = document.getElementById("uidStatusMsg");
+  var raw = String(inp.value || "").replace(/\D/g, "");
+  inp.value = raw;
+
+  var fakePatterns = [
+    "0", "000000", "0000000", "00000000", "000000000", "0000000000",
+    "111111", "1111111", "11111111", "111111111", "1111111111",
+    "123456", "1234567", "12345678", "123456789", "1234567890",
+    "999999", "9999999", "99999999", "999999999", "9999999999"
+  ];
+  var isAllSameDigit = raw.length > 0 && /^(\d)\1+$/.test(raw);
+  var isFake = fakePatterns.indexOf(raw) !== -1 || isAllSameDigit;
+
+  if (!raw) {
+    msg.className = "uid-status-msg";
+    msg.textContent = "";
+    return false;
+  }
+  if (raw.length < 7 || raw.length > 13 || isFake) {
+    msg.className = "uid-status-msg uid-err";
+    msg.textContent = "❌ সঠিক Free Fire UID নয় (৭ থেকে ১৩ ডিজিটের আসল UID দিন, ফেক/রিপিট নম্বর নয়)।";
+    if (showPopup) alert("দয়া করে সঠিক Free Fire UID দিন (৭-১৩ ডিজিট)। ফেক বা একই ডিজিটের UID গ্রহণযোগ্য নয়।");
+    return false;
+  }
+
+  msg.className = "uid-status-msg uid-ok";
+  msg.textContent = "✔ UID ফরম্যাট ভেরিফাইড (" + raw + ")";
+  if (showPopup) alert("✔ UID (" + raw + ") সঠিক ফরম্যাটে যাচাই হয়েছে।");
+  return true;
+}
+
+function toggleOrderTrxField() {
+  var mode = document.getElementById("orderPayMode").value;
+  document.getElementById("sendMoneyTrxBox").style.display = mode === "send_money" ? "block" : "none";
+}
+
+function switchMainTab(tabId) {
+  if (!ensureOnlineBeforeAction()) return;
+  var screens = document.querySelectorAll(".tab-screen");
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+  var target = document.getElementById(tabId);
+  if (target) target.classList.add("active");
+
+  document.getElementById("bnavHome").classList.toggle("active", tabId === "homeTab");
+  document.getElementById("bnavOrders").classList.toggle("active", tabId === "ordersTab");
+  document.getElementById("bnavHistory").classList.toggle("active", tabId === "historyTab");
+  document.getElementById("bnavAccount").classList.toggle("active", tabId === "accountTab");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderPackages() {
+  var dBox = document.getElementById("diamondGrid");
+  var mBox = document.getElementById("memberGrid");
+  dBox.innerHTML = "";
+  mBox.innerHTML = "";
+
+  for (var i = 0; i < diamondList.length; i++) {
+    var p = diamondList[i];
+    var active = pickedPkg.name === p.name && pickedPkg.price === p.price;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pkg-btn" + (active ? " active" : "");
+    b.innerHTML = "<b>" + esc(p.name) + "</b><span class='pkg-price'>৳" + p.price + "</span>";
+    b.onclick = (function(item){ return function(){ selectPkg(item); }; })(p);
+    dBox.appendChild(b);
+  }
+
+  for (var j = 0; j < memberList.length; j++) {
+    var m = memberList[j];
+    var mActive = pickedPkg.name === m.name && pickedPkg.price === m.price;
+    var mb = document.createElement("button");
+    mb.type = "button";
+    mb.className = "pkg-btn" + (mActive ? " active" : "");
+    mb.innerHTML = "<b>" + esc(m.name) + "</b><span class='pkg-price'>৳" + m.price + "</span>";
+    mb.onclick = (function(item){ return function(){ selectPkg(item); }; })(m);
+    mBox.appendChild(mb);
+  }
+
+  document.getElementById("selectedPkgBanner").textContent =
+    "সিলেক্টেড প্যাকেজ: " + pickedPkg.name + " — ৳" + pickedPkg.price;
+}
+
+function selectPkg(item) {
+  if (!ensureOnlineBeforeAction()) return;
+  pickedPkg = item;
+  renderPackages();
+}
+
+function submitLiveOrder() {
+  if (!ensureOnlineBeforeAction()) return;
+  if (!state.loggedIn || !state.email) {
+    alert("অর্ডার করার আগে My Account ট্যাব থেকে জিমেইল দিয়ে লগইন করুন।");
+    switchMainTab("accountTab");
+    return;
+  }
+  if (!verifyUidInput(true)) {
+    return;
+  }
+
+  var uidVal = document.getElementById("ffUidInp").value.trim();
+  var payMode = document.getElementById("orderPayMode").value;
+  var alertBox = document.getElementById("homeAlertBox");
+  var trxCode = "";
+
+  if (payMode === "wallet") {
+    if (state.balance < pickedPkg.price) {
+      alert("ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! নিচের + Add Money থেকে ব্যালেন্স যোগ করুন অথবা Send Money + TrxID বেছে নিন।");
+      switchMainTab("addMoneyTab");
+      return;
+    }
+    state.balance = Number(state.balance) - Number(pickedPkg.price);
+  } else {
+    trxCode = document.getElementById("orderTrxInp").value.trim().toUpperCase();
+    if (!trxCode || trxCode.length < 6) {
+      alert("দয়া করে Send Money করার পর সঠিক Transaction ID (TrxID) লিখুন।");
+      return;
+    }
+    if (isTrxAlreadyUsed(trxCode)) {
+      alert("এই TrxID টি ইতিমধ্যে ব্যবহৃত হয়েছে। নতুন সঠিক TrxID দিন।");
+      return;
+    }
+  }
+
+  state.uid = uidVal;
+  var tStamp = nowStamp();
+  var ord = {
+    id: Math.floor(100000 + Math.random() * 900000),
+    email: state.email,
+    pkg: pickedPkg.name,
+    price: pickedPkg.price,
+    uid: uidVal,
+    payMode: payMode === "wallet" ? "Wallet" : "Send Money (" + PAYMENT_NUMBER + ")",
+    trx: trxCode || "WALLET",
+    time: tStamp,
+    createdAt: Date.now(),
+    status: "Pending"
+  };
+
+  state.orders.unshift(ord);
+  state.history.unshift({
+    kind: "order",
+    title: pickedPkg.name + " (UID: " + uidVal + ") • " + (payMode === "wallet" ? "Wallet" : "TrxID: " + trxCode),
+    amountText: "-৳" + pickedPkg.price,
+    time: tStamp,
+    status: "Pending"
+  });
+
+  if (payMode === "send_money") {
+    document.getElementById("orderTrxInp").value = "";
+  }
+
+  pushGlobalRecord(globalOrdersUrl(), ord);
+  syncToCloud();
+  renderAll();
+
+  alertBox.style.display = "block";
+  alertBox.textContent = "⏳ অর্ডার #" + ord.id + " পেন্ডিং অবস্থায় সার্ভারে জমা হয়েছে।";
+  switchMainTab("ordersTab");
+}
+
+function requestAddMoney() {
+  if (!ensureOnlineBeforeAction()) return;
+  if (!state.loggedIn || !state.email) {
+    alert("অ্যাড মানি রিকোয়েস্ট পাঠাতে My Account ট্যাব থেকে লগইন করুন।");
+    switchMainTab("accountTab");
+    return;
+  }
+
+  var method = document.getElementById("payMethodSel").value;
+  var amt = Number(document.getElementById("depositAmtInp").value);
+  var trx = document.getElementById("depositTrxInp").value.trim().toUpperCase();
+  var alertBox = document.getElementById("depositAlertBox");
+
+  if (!amt || amt < 10) {
+    alert("কমপক্ষে ৳10 টাকার পরিমাণ লিখুন।");
+    return;
+  }
+  if (!trx || trx.length < 6) {
+    alert("দয়া করে সঠিক Transaction ID (TrxID) লিখুন।");
+    return;
+  }
+  if (isTrxAlreadyUsed(trx)) {
+    alert("এই TrxID টি ইতিমধ্যে জমা দেওয়া হয়েছে।");
+    return;
+  }
+
+  var tStamp = nowStamp();
+  var depReq = {
+    id: Math.floor(100000 + Math.random() * 900000),
+    email: state.email,
+    method: method,
+    toNumber: PAYMENT_NUMBER,
+    amount: amt,
+    trx: trx,
+    time: tStamp,
+    createdAt: Date.now(),
+    status: "Pending"
+  };
+
+  state.deposits.unshift(depReq);
+  state.history.unshift({
+    kind: "deposit_pending",
+    title: method + " Send Money (" + PAYMENT_NUMBER + ") • TrxID: " + trx,
+    amountText: "+৳" + amt,
+    time: tStamp,
+    status: "Pending"
+  });
+
+  document.getElementById("depositAmtInp").value = "";
+  document.getElementById("depositTrxInp").value = "";
+
+  pushGlobalRecord(globalDepositsUrl(), depReq);
+  syncToCloud();
+  renderAll();
+
+  alertBox.style.display = "block";
+  alertBox.textContent = "⏳ ৳" + amt + " (" + method + " • TrxID: " + trx + ") অ্যাড মানি রিকোয়েস্ট পেন্ডিং অবস্থায় জমা হয়েছে।";
+}
+
+function saveAccountProfile() {
+  if (!ensureOnlineBeforeAction()) return;
+  var em = document.getElementById("accGmailInp").value.trim().toLowerCase();
+  var u = document.getElementById("accUidInp").value.trim();
+
+  if (!em || em.indexOf("@") === -1 || em.indexOf(".") === -1) {
+    alert("দয়া করে সঠিক জিমেইল ঠিকানা লিখুন।");
+    return;
+  }
+  if (!u || u.length < 7) {
+    alert("দয়া করে সঠিক Free Fire UID লিখুন।");
+    return;
+  }
+
+  state.email = em;
+  state.uid = u;
+  state.loggedIn = true;
+
+  state.history.unshift({
+    kind: "login",
+    title: "লগইন সম্পন্ন (" + em + ")",
+    amountText: "Active",
+    time: nowStamp(),
+    status: "Verified"
+  });
+
+  syncFromCloud();
+  setTimeout(syncToCloud, 300);
+  renderAll();
+  alert("লগইন সফল হয়েছে!");
+}
+
+function logoutAccountProfile() {
+  if (!ensureOnlineBeforeAction()) return;
+  state.loggedIn = false;
+  saveLocalState();
+  renderAll();
+  alert("লগআউট সম্পন্ন হয়েছে।");
+}
+
+function renderLists() {
+  var ordBox = document.getElementById("allOrdersContainer");
+  var accOrdBox = document.getElementById("accOrdersContainer");
+  var histBox = document.getElementById("historyContainer");
+  document.getElementById("ordersCountLbl").textContent = state.orders.length;
+
+  if (!state.orders.length) {
+    var emptyOrd = "<div style='color:#64748b;font-size:13px;padding:8px 0;'>এখনো কোনো অর্ডার নেই।</div>";
+    ordBox.innerHTML = emptyOrd;
+    accOrdBox.innerHTML = emptyOrd;
+  } else {
+    var oHtml = "";
+    for (var i = 0; i < state.orders.length; i++) {
+      var o = state.orders[i];
+      var badgeCls = o.status === "Completed" || o.status === "Approved" ? "badge-done" : "badge-pending";
+      oHtml += "<div class='item-card'>" +
+        "<div><b>#" + esc(o.id) + " • " + esc(o.pkg) + "</b><br>" +
+        "<small style='color:#94a3b8;'>UID: " + esc(o.uid) + " • ৳" + esc(o.price) + " • " + esc(o.payMode || "Wallet") + "</small><br>" +
+        "<span class='time-txt'>🕒 " + esc(o.time) + "</span></div>" +
+        "<span class='" + badgeCls + "'>" + esc(o.status || "Pending") + "</span>" +
+        "</div>";
+    }
+    ordBox.innerHTML = oHtml;
+    accOrdBox.innerHTML = oHtml;
+  }
+
+  if (!state.history.length) {
+    histBox.innerHTML = "<div style='color:#64748b;font-size:13px;padding:8px 0;'>কোনো হিস্ট্রি পাওয়া যায়নি।</div>";
+  } else {
+    var hHtml = "";
+    for (var j = 0; j < state.history.length; j++) {
+      var h = state.history[j];
+      var amtClass = String(h.amountText || "").indexOf("+") === 0 ? "amt-plus" : "amt-minus";
+      var hBadge = h.status === "Completed" || h.status === "Verified" || h.status === "Approved" ? "badge-done" : "badge-pending";
+      hHtml += "<div class='item-card'>" +
+        "<div><b>" + esc(h.title) + "</b><br>" +
+        "<span class='time-txt'>🕒 " + esc(h.time) + "</span></div>" +
+        "<div style='text-align:right;'><span class='" + amtClass + "'>" + esc(h.amountText) + "</span><br>" +
+        "<span class='" + hBadge + "'>" + esc(h.status || "Pending") + "</span></div>" +
+        "</div>";
+    }
+    histBox.innerHTML = hHtml;
+  }
+}
+
+function renderAll() {
+  var isLogged = Boolean(state.loggedIn && state.email);
+  var displayLabel = isLogged ? state.email.split("@")[0] : "Guest";
+  var initial = displayLabel.charAt(0).toUpperCase() || "C";
+
+  document.getElementById("hdrBal").textContent = state.balance;
+  document.getElementById("addMoneyBalLbl").textContent = state.balance;
+  document.getElementById("accBalLbl").textContent = state.balance;
+
+  document.getElementById("hdrAvatar").textContent = initial;
+  document.getElementById("accBigAvatar").textContent = initial;
+  document.getElementById("hdrShortName").textContent = displayLabel;
+  document.getElementById("accDisplayName").textContent = displayLabel;
+
+  document.getElementById("accStatusBadge").textContent = isLogged
+    ? "প্রোফাইল স্ট্যাটাস: লগইন সক্রিয় (Verified)"
+    : "প্রোফাইল স্ট্যাটাস: লগআউট অবস্থায় আছেন";
+
+  var gBadge = document.getElementById("gmailLogoBadge");
+  if (isLogged) {
+    gBadge.classList.add("visible");
+    document.getElementById("gmailBadgeEmail").textContent = state.email;
+  } else {
+    gBadge.classList.remove("visible");
+  }
+
+  document.getElementById("accEmailVal").textContent = isLogged ? state.email : "Logged Out";
+  document.getElementById("accUidVal").textContent = isLogged ? (state.uid || "Not Set") : "Not Set";
+
+  document.getElementById("accountLoginFormBox").style.display = isLogged ? "none" : "block";
+   document.getElementById("loggedOutNotice").style.display = isLogged ? "none" : "block";
+  document.getElementById("accLogoutBtn").style.display = isLogged ? "inline-block" : "none";
+
+  document.getElementById("accGmailInp").value = state.email || "";
+  document.getElementById("accUidInp").value = state.uid || "";
+
+  if (state.uid && !document.getElementById("ffUidInp").value) {
+    document.getElementById("ffUidInp").value = state.uid;
+    verifyUidInput(false);
+  }
+
+  renderPackages();
+  renderLists();
+}
+
+window.addEventListener("offline", function() {
+  setNetGuard(true, "ইন্টারনেট চেক করুন");
+});
+
+window.addEventListener("online", function() {
+  setNetGuard(false, "");
+  syncFromCloud();
+  checkInternetNow(false);
+});
+
+loadLocalState();
+renderAll();
+if (typeof navigator !== "undefined" && navigator.onLine === false) {
+  setNetGuard(true, "ইন্টারনেট চেক করুন");
+} else {
+  setNetGuard(false, "");
+  syncFromCloud();
+  checkInternetNow(false);
+}
+setInterval(function() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setNetGuard(true, "ইন্টারনেট চেক করুন");
+  } else {
+    syncFromCloud();
+  }
+}, 15000);
+</script>
+</body>
+</html>
